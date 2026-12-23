@@ -1,14 +1,20 @@
 package winmm
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
 
 type extensiblePCM struct {
 	tag, channels                 uint16
 	rate, bytesPerSecond          uint32
 	align, bits, extra, validBits uint16
 	mask                          uint32
-	subformat                     [16]byte
+	subformat                     windows.GUID
 }
+
+const pcmExtensionSize = uint16(unsafe.Sizeof(extensiblePCM{}) - unsafe.Offsetof(extensiblePCM{}.validBits))
 
 func PCMFormat(channels, sampleRate, bits int) *WAVEFORMATEX {
 	align := channels * bits / 8
@@ -23,16 +29,18 @@ func PCMFormat(channels, sampleRate, bits int) *WAVEFORMATEX {
 
 	switch channels {
 	case 4:
-		format.mask = 0x33
+		format.mask = KSAUDIO_SPEAKER_QUAD
 	case 6:
-		format.mask = 0x3f
+		format.mask = KSAUDIO_SPEAKER_5POINT1
 	case 8:
-		format.mask = 0x63f
+		format.mask = KSAUDIO_SPEAKER_7POINT1_SURROUND
 	}
 
-	if format.mask != 0 {
-		format.tag, format.extra, format.validBits = 0xfffe, 22, uint16(bits)
-		format.subformat = [16]byte{1, 0, 0, 0, 0, 0, 0x10, 0, 0x80, 0, 0, 0xaa, 0, 0x38, 0x9b, 0x71}
+	if channels > 2 || bits > 16 {
+		format.tag = WAVE_FORMAT_EXTENSIBLE
+		format.extra = pcmExtensionSize
+		format.validBits = format.bits
+		format.subformat = KSDATAFORMAT_SUBTYPE_PCM
 	}
 
 	return (*WAVEFORMATEX)(unsafe.Pointer(format))

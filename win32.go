@@ -12,11 +12,23 @@ const (
 	WAVERR_STILLPLAYING = uintptr(33)
 
 	// WAVE_FORMAT_PCM specifies PCM wave format
-	WAVE_FORMAT_PCM = uint16(0x0001)
+	WAVE_FORMAT_PCM        = uint16(0x0001)
+	WAVE_FORMAT_EXTENSIBLE = uint16(0xfffe)
+
+	KSAUDIO_SPEAKER_QUAD             = uint32(0x33)
+	KSAUDIO_SPEAKER_5POINT1          = uint32(0x3f)
+	KSAUDIO_SPEAKER_7POINT1_SURROUND = uint32(0x63f)
 
 	// WAVE_MAPPER specifies the system default configured wave device
 	WAVE_MAPPER = uint32(0xFFFFFFFF)
 )
+
+var KSDATAFORMAT_SUBTYPE_PCM = windows.GUID{
+	Data1: uint32(WAVE_FORMAT_PCM),
+	Data2: 0x0000,
+	Data3: 0x0010,
+	Data4: [8]byte{0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71},
+}
 
 // HWAVEOUT is a handle for a WAVEOUT device
 type HWAVEOUT windows.Handle
