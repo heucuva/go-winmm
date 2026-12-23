@@ -56,20 +56,12 @@ func New(channels int, samplesPerSec int, bitsPerSample int) (*WaveOut, error) {
 		w.available <- &w.buffers[i]
 	}
 
-	wfx := WAVEFORMATEX{
-		WFormatTag:     WAVE_FORMAT_PCM,
-		NChannels:      uint16(channels),
-		NSamplesPerSec: uint32(samplesPerSec),
-		WBitsPerSample: uint16(bitsPerSample),
-	}
-	wfx.CbSize = uint16(unsafe.Sizeof(wfx))
-	wfx.NBlockAlign = uint16(channels * bitsPerSample / 8)
-	wfx.NAvgBytesPerSec = wfx.NSamplesPerSec * uint32(wfx.NBlockAlign)
+	wfx := PCMFormat(channels, samplesPerSec, bitsPerSample)
 
 	result, _, _ := waveOutOpen.Call(
 		uintptr(unsafe.Pointer(&w.handle)), // phwo
 		uintptr(WAVE_MAPPER),               // uDeviceID = WAVE_MAPPER
-		uintptr(unsafe.Pointer(&wfx)),      // pwfx
+		uintptr(unsafe.Pointer(wfx)),       // pwfx
 		uintptr(0),                         // dwCallback
 		uintptr(0),                         // dwInstance
 		uintptr(0))                         // fdwOpen
